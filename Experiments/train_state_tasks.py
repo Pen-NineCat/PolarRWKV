@@ -25,15 +25,21 @@ from torch import Tensor
 from torch.nn import functional as F
 
 from Benchmarks.IO import _atomic_write_json, _safe_arm_filename
+from Benchmarks.Sources import source_hashes
 from PolarRWKV.v1.model import PolarRWKV7LM
 
+from .budget import budget_arm, budget_protocol, build_lm
 from .state_tasks import StateTaskSplit, build_state_task_splits
 from .train_lm import GradedAudit, make_rwkv_optimizer, spot_configs
 
 VERSION = "polarrwkv7-state-tasks-v1"
 
 
-def get_state_arm_configs(arm_set: str) -> list[dict]:
+def get_state_arm_configs(arm_set: str, *, site_rate_targets=None) -> list[dict]:
+    if arm_set == "state_k4_budget":
+        return [budget_arm(site_rate_targets)]
+    if site_rate_targets is not None:
+        raise ValueError("--site-rate-targets requires state_k4_budget")
     if arm_set == "state_spot":
         return spot_configs()
     base_spike = {
@@ -269,32 +275,8 @@ def run_state_arm(
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
-    model = PolarRWKV7LM(
-        mode=cfg["mode"],
-        r_mode=cfg.get("r_mode"),
-        k_mode=cfg.get("k_mode"),
-        v_mode=cfg.get("v_mode"),
-        o_mode=cfg.get("o_mode"),
-        in_mode=cfg.get("in_mode"),
-        e_mode=cfg.get("e_mode"),
-        f1_mode=cfg.get("f1_mode"),
-        f2_mode=cfg.get("f2_mode"),
-        deep_mode=cfg.get("deep_mode"),
-        embed_mode=cfg["embed_mode"],
-        surrogate=cfg.get("surrogate", "mode_matched"),
-        use_delta=cfg.get("use_delta", True),
-        use_v_first=cfg.get("use_v_first", False),
-        use_out_gate=cfg.get("use_out_gate", False),
-        default_steps=cfg.get("default_steps", 1),
-        rk_steps=cfg.get("rk_steps"),
-        f2_steps=cfg.get("f2_steps"),
-        vocab_size=train_split.vocab_size,
-        n_layers=n_layers,
-        width=width,
-        heads=heads,
-        ff_width=ff_width,
-        seed=seed,
-    ).to(device)
+    model = build_lm(cfg, vocab_size=train_split.vocab_size, n_layers=n_layers,
+                     width=width, heads=heads, ff_width=ff_width, seed=seed).to(device)
     model.calibrate(train_split, max_windows=min(len(train_split.inputs), calib_windows), batch_size=batch_size)
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
@@ -394,7 +376,8 @@ def main() -> None:
     parser.add_argument("--tasks", nargs="+", default=["parity", "keyed_flipflop", "mqar_overwrite"],
                         choices=("parity", "keyed_flipflop", "mqar_overwrite"))
     parser.add_argument("--arm-set", default="state_core",
-                        choices=("state_smoke", "state_core", "state_delta_ablation", "state_spot"))
+                        choices=("state_smoke", "state_core", "state_delta_ablation", "state_spot", "state_k4_budget"))
+    parser.add_argument("--site-rate-targets", type=json.loads, help='K4_budget overrides as JSON, e.g. {"v":0.48}')
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--n-layers", type=int, default=2)
@@ -422,13 +405,10 @@ def main() -> None:
     torch.use_deterministic_algorithms(True)
     device = torch.device(args.device)
 
-    arms = get_state_arm_configs(args.arm_set)
-    pkg_dir = Path(__file__).resolve().parent
-    code_hashes = {
-        fn: hashlib.sha256((pkg_dir / fn).read_bytes()).hexdigest()
-        for fn in ("quantizer.py", "wkv7.py", "model.py", "train_lm.py", "state_tasks.py", "train_state_tasks.py")
-    }
+    arms = get_state_arm_configs(args.arm_set, site_rate_targets=args.site_rate_targets)
+    code_hashes = source_hashes("Experiments/train_lm.py", "Experiments/state_tasks.py", "Experiments/train_state_tasks.py")
 
+    protocol = budget_protocol(args, arms, code_hashes) if args.arm_set == "state_k4_budget" else None
     args.output_dir.mkdir(parents=True, exist_ok=True)
     units_dir = args.output_dir / f"units_{args.arm_set}_L{args.n_layers}_s{args.max_steps}"
     units_dir.mkdir(parents=True, exist_ok=True)
@@ -446,10 +426,20 @@ def main() -> None:
                 n_eval=args.n_eval,
                 seed=seed,
             )
+            data_hashes = {}
+            if protocol:
+                for key, split in [("train", tr_split), *ev_splits.items()]:
+                    digest = hashlib.sha256()
+                    for tensor in (split.inputs, split.targets, split.valid_mask, split.target_mask,
+                                   *split.meta_masks.values()):
+                        digest.update(tensor.contiguous().numpy().tobytes())
+                    data_hashes[str(key)] = digest.hexdigest()
             for cfg in arms:
                 unit_path = units_dir / f"{task}_seed{seed}_{_safe_arm_filename(cfg['name'])}.json"
                 if unit_path.exists():
                     rec = json.loads(unit_path.read_text(encoding="utf-8"))
+                    if protocol and (rec["config"] != cfg or rec["data_sha256"] != data_hashes):
+                        raise ValueError(f"Cached budget run does not match: {unit_path}")
                     results.append(rec)
                     id_res = rec["eval_by_len"][str(tr_split.seq_len)]
                     print(f"[{task} s{seed}] {cfg['name']:<20} [cached] ID_acc={id_res['acc']*100:.2f}%", flush=True)
@@ -480,6 +470,8 @@ def main() -> None:
                     device=device,
                     ckpt_path=ckpt_path,
                 )
+                if protocol:
+                    rec["data_sha256"] = data_hashes
                 _atomic_write_json(unit_path, rec)
                 results.append(rec)
 
@@ -500,6 +492,7 @@ def main() -> None:
 
     summary = {
         "version": VERSION,
+        **({"protocol": protocol} if protocol else {}),
         "arm_set": args.arm_set,
         "tasks": args.tasks,
         "seeds": args.seeds,

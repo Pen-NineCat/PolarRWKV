@@ -23,6 +23,7 @@ from torch.nn import functional as F
 
 from Benchmarks.ByteLM import BATCH_SIZE, CALIB_WINDOWS, ByteLMSplit, E1Data, prepare_corpus
 from Benchmarks.IO import DEFAULT_DATA_DIR, _atomic_write_json, _safe_arm_filename
+from Benchmarks.Sources import source_hashes
 from PolarRWKV.v1.model import PolarRWKV7LM
 
 VERSION = "polarrwkv7-byte-lm-v1"
@@ -258,6 +259,8 @@ def evaluate_rwkv(
 
 
 def get_rwkv_arm_configs(arm_set: str) -> list[dict]:
+    if arm_set == "rwkv7_spot_k4":
+        return [cfg for cfg in spot_configs() if cfg["default_steps"] == 4]
     if arm_set in ("rwkv7_spot", "rwkv7_spot_pot_rk"):
         return spot_configs(power_rk=arm_set == "rwkv7_spot_pot_rk")
     if arm_set == "rwkv7_smoke":
@@ -719,8 +722,9 @@ def run_rwkv_arm(
         if (eval_every > 0 and step % eval_every == 0) or step == max_steps:
             ev = evaluate_rwkv(model, data_val, device, max_windows=val_windows, collect_details=False)
             history.append({"step": step, "val_nll": ev["nll"], "val_bpb": ev["bpb"], "val_ppl": ev["ppl"], "val_acc": ev["acc"]})
-            if cfg["mode"] == "spot":
-                print(f"[{cfg['name']}] step {step}/{max_steps} val_nll={ev['nll']:.5f} "
+            if cfg["mode"] == "spot" or cfg["name"] == "mstep:global_T4_sq":
+                print(f"[{cfg['name']} seed {seed}] step {step}/{max_steps} val_nll={ev['nll']:.5f} "
+                      f"val_acc={100*ev['acc']:.4f}% "
                       f"elapsed={time.perf_counter() - t0:.1f}s", flush=True)
             if ev["nll"] < best_nll:
                 best_nll = ev["nll"]
@@ -767,6 +771,7 @@ def main() -> None:
         choices=(
             "rwkv7_smoke",
             "rwkv7_spot",
+            "rwkv7_spot_k4",
             "rwkv7_spot_pot_rk",
             "rwkv7_ladder",
             "rwkv7_decoupled",
@@ -811,11 +816,7 @@ def main() -> None:
 
     data: E1Data = prepare_corpus(args.data_dir, load_test=args.eval_test)
     arms = get_rwkv_arm_configs(args.arm_set)
-    pkg_dir = Path(__file__).resolve().parent
-    code_hashes = {
-        fn: hashlib.sha256((pkg_dir / fn).read_bytes()).hexdigest()
-        for fn in ("quantizer.py", "wkv7.py", "model.py", "train_lm.py")
-    }
+    code_hashes = source_hashes("Experiments/train_lm.py")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     units_dir = args.output_dir / f"units_{args.arm_set}_L{args.n_layers}_s{args.max_steps}"

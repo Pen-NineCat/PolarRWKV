@@ -41,8 +41,10 @@ from Benchmarks.ByteLM import (
     strip_gutenberg,
 )
 from Benchmarks.IO import DEFAULT_DATA_DIR, _atomic_write_json, _safe_arm_filename
+from Benchmarks.Sources import source_hashes
 from PolarRWKV.v1.model import PolarRWKV7LM
 
+from .budget import budget_arm, budget_protocol, build_lm
 from .train_lm import (
     GradedAudit, evaluate_rwkv, make_rwkv_optimizer, spot_configs, synapse_weights,
 )
@@ -81,7 +83,7 @@ def decode_token_ids(ids: list[int]) -> str:
     return bytes(raw).decode("utf-8", errors="replace")
 
 
-def load_gutenberg_streams(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, list[tuple[str, Tensor]]]:
+def load_gutenberg_streams(data_dir: Path = DEFAULT_DATA_DIR, *, load_test: bool = True) -> dict[str, list[tuple[str, Tensor]]]:
     """Load exact author-disjoint byte token streams from ``e1_gutenberg/raw`` with SHA-256 verification."""
     manifest_path = data_dir / "manifest.json"
     if not manifest_path.is_file():
@@ -91,6 +93,8 @@ def load_gutenberg_streams(data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, list[
 
     streams: dict[str, list[tuple[str, Tensor]]] = {"train": [], "internal_val": [], "heldout_test": []}
     for split_name, work_id, _, _ in CORPUS_SPECS:
+        if split_name == "heldout_test" and not load_test:
+            continue
         raw_path = data_dir / "raw" / f"{work_id}.txt"
         if not raw_path.is_file():
             raise FileNotFoundError(f"Raw corpus file missing: {raw_path}")
@@ -152,8 +156,13 @@ def compute_long_lm_ac_per_syn(model: PolarRWKV7LM, sites: dict[str, dict]) -> f
     return (tot_ac / tot_syn) if tot_syn > 0 else None
 
 
-def get_long_lm_arm_configs(arm_set: str, *, n_layers: int, width: int) -> list[dict]:
+def get_long_lm_arm_configs(arm_set: str, *, n_layers: int, width: int, site_rate_targets=None) -> list[dict]:
     tag = f"L{n_layers}_d{width}"
+    if arm_set == "long_lm_k4_budget":
+        return [{**budget_arm(site_rate_targets), "name": f"{tag}_spot:K4_budget_goose",
+                 "use_v_first": True, "use_out_gate": True, "depth_scaled_init": True}]
+    if site_rate_targets is not None:
+        raise ValueError("--site-rate-targets requires long_lm_k4_budget")
     if arm_set == "long_lm_spot":
         return [
             {**cfg, "name": f"{tag}_{cfg['name']}_goose", "use_v_first": True,
@@ -475,33 +484,8 @@ def run_long_lm_arm(
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
-    model = PolarRWKV7LM(
-        vocab_size=VOCAB_SIZE,
-        n_layers=n_layers,
-        width=width,
-        heads=heads,
-        ff_width=ff_width,
-        mode=cfg["mode"],
-        r_mode=cfg.get("r_mode"),
-        k_mode=cfg.get("k_mode"),
-        v_mode=cfg.get("v_mode"),
-        o_mode=cfg.get("o_mode"),
-        in_mode=cfg.get("in_mode"),
-        e_mode=cfg.get("e_mode"),
-        f1_mode=cfg.get("f1_mode"),
-        f2_mode=cfg.get("f2_mode"),
-        deep_mode=cfg.get("deep_mode"),
-        embed_mode=cfg["embed_mode"],
-        surrogate=cfg.get("surrogate", "mode_matched"),
-        use_delta=cfg.get("use_delta", True),
-        default_steps=cfg.get("default_steps", 4),
-        rk_steps=cfg.get("rk_steps"),
-        f2_steps=cfg.get("f2_steps"),
-        use_v_first=cfg.get("use_v_first", True),
-        use_out_gate=cfg.get("use_out_gate", True),
-        depth_scaled_init=cfg.get("depth_scaled_init", True),
-        seed=seed,
-    ).to(device)
+    model = build_lm(cfg, vocab_size=VOCAB_SIZE, n_layers=n_layers,
+                     width=width, heads=heads, ff_width=ff_width, seed=seed).to(device)
 
     train_docs = streams["train"]
     train_weights = torch.tensor([max(1, len(s) - seq_len - 1) for _, s in train_docs], dtype=torch.float32)
@@ -585,6 +569,9 @@ def run_long_lm_arm(
                     "val_acc": ev["acc"],
                 }
             )
+            if "site_rate_targets" in cfg:
+                print(f"  [{cfg['name']}] step {step}/{max_steps} val_nll={ev['nll']:.5f} "
+                      f"elapsed={time.perf_counter() - ts_train:.1f}s", flush=True)
             if ev["nll"] < best_nll:
                 best_nll = ev["nll"]
                 best_step = step
@@ -669,7 +656,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="PolarRWKV-7 Long-Context & Scale-Up Causal Byte LM Benchmark")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--arm-set", default="long_lm_2arm", choices=("long_lm_2arm", "long_lm_spike_only", "long_lm_spot"))
+    parser.add_argument("--arm-set", default="long_lm_2arm",
+                        choices=("long_lm_2arm", "long_lm_spike_only", "long_lm_spot", "long_lm_k4_budget"))
+    parser.add_argument("--site-rate-targets", type=json.loads, help='K4_budget overrides as JSON, e.g. {"v":0.48}')
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--n-layers", type=int, default=6)
     parser.add_argument("--width", type=int, default=256)
@@ -694,16 +683,18 @@ def main() -> None:
     torch.use_deterministic_algorithms(True)
     device = torch.device(args.device)
 
-    streams = load_gutenberg_streams(args.data_dir)
+    streams = load_gutenberg_streams(args.data_dir, load_test=args.eval_test)
     e1_data = prepare_corpus(args.data_dir, load_test=args.eval_test)
-    arms = get_long_lm_arm_configs(args.arm_set, n_layers=args.n_layers, width=args.width)
+    arms = get_long_lm_arm_configs(args.arm_set, n_layers=args.n_layers, width=args.width,
+                                   site_rate_targets=args.site_rate_targets)
 
-    pkg_dir = Path(__file__).resolve().parent
-    code_hashes = {
-        fn: hashlib.sha256((pkg_dir / fn).read_bytes()).hexdigest()
-        for fn in ("quantizer.py", "wkv7.py", "model.py", "train_lm.py", "train_lm_long.py")
-    }
+    code_hashes = source_hashes("Experiments/train_lm.py", "Experiments/train_lm_long.py")
 
+    protocol = None
+    if args.arm_set == "long_lm_k4_budget":
+        for filename in ("manifest.json", f"e1_windows_test{int(args.eval_test)}.pt"):
+            code_hashes[filename] = hashlib.sha256((args.data_dir / filename).read_bytes()).hexdigest()
+        protocol = budget_protocol(args, arms, code_hashes)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     units_dir = args.output_dir / f"units_{args.arm_set}_L{args.n_layers}_d{args.width}_ctx{args.seq_len}_s{args.max_steps}"
     units_dir.mkdir(parents=True, exist_ok=True)
@@ -775,6 +766,7 @@ def main() -> None:
 
     summary = {
         "version": VERSION,
+        **({"protocol": protocol} if protocol else {}),
         "arm_set": args.arm_set,
         "seeds": args.seeds,
         "n_layers": args.n_layers,
