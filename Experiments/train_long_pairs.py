@@ -121,6 +121,21 @@ def validate(plan, arm, seed):
     return rec, hashes
 
 
+def run_logged(cmd, folder):
+    # K4_budget verifies that the run directory is empty before writing protocol.json.
+    pending = folder.with_suffix(".running.log")
+    with pending.open("a", encoding="utf-8") as log:
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                              encoding="utf-8", errors="replace") as job:
+            for line in job.stdout:
+                print(line, end="", flush=True)
+                log.write(line)
+                log.flush()
+            if job.wait():
+                raise subprocess.CalledProcessError(job.returncode, cmd)
+    pending.rename(folder / "train.log")
+
+
 def train(plan, arm, seed):
     summary, ckpt = paths(arm, seed, plan["configs"][arm])
     folder = summary.parent
@@ -135,15 +150,7 @@ def train(plan, arm, seed):
             if v is not True:
                 cmd.append(str(v))
         print(f"Starting {arm} seed {seed}", flush=True)
-        with (folder / "train.log").open("a", encoding="utf-8") as log:
-            with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                  encoding="utf-8", errors="replace") as job:
-                for line in job.stdout:
-                    print(line, end="", flush=True)
-                    log.write(line)
-                    log.flush()
-                if job.wait():
-                    raise subprocess.CalledProcessError(job.returncode, cmd)
+        run_logged(cmd, folder)
     rec, hashes = validate(plan, arm, seed)
     if seed:
         if stamp.exists():

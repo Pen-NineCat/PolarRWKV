@@ -1,16 +1,26 @@
 """Unit checks for paired L8 analysis and archive integrity. No model training or data needed."""
 
 import math
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
 from Diagnostics.diag_long_pairs import K4, T4, aggregate, archive, paired, verify_archive
-from Experiments.train_long_pairs import sha
+from Experiments.train_long_pairs import run_logged, sha
 
 
 class LongPairsTest(unittest.TestCase):
+    def test_logger_keeps_new_run_directory_empty(self):
+        with TemporaryDirectory() as d:
+            folder = Path(d) / "seed1"
+            folder.mkdir()
+            check = "import os, sys; assert not os.listdir(sys.argv[1]); print('started')"
+            run_logged([sys.executable, "-c", check, str(folder)], folder)
+            self.assertEqual((folder / "train.log").read_text().strip(), "started")
+            self.assertFalse(folder.with_suffix(".running.log").exists())
+
     def test_pairing_and_new_seeds(self):
         stats = paired({2: {T4: 20, K4: 24}, 0: {T4: 1, K4: 0}, 1: {T4: 5, K4: 8}})
         self.assertEqual(stats["delta_by_seed"], [-1, 3, 4])

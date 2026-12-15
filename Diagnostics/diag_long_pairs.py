@@ -154,7 +154,7 @@ def report(stats, rows, scores):
               "固定 K4_budget 七个目标，未按测试结果调参。4K 推理每 256 个 token 延续一次状态。", "",
               "种子 0 的 T4 来自拆分前的原始 L8 归档，保留原源码哈希。其余训练使用 PRTS v0.2.0 "
               "的冻结 v1 算子与 v2 预设。种子 0 的两臂和四次新训练都按同一全量诊断口径统计。", "",
-              "实验代码标签为 `rwkv7-l8-paired-v2-s012`。在 PolarRWKV 根目录使用 "
+              "实验代码标签为 `rwkv7-l8-paired-v2-s012-r1`。在 PolarRWKV 根目录使用 "
               "`uv run --locked python -m Experiments.train_long_pairs`，需备妥 E1 数据及两份种子 0 原始结果。"
               "已完成的训练按哈希复核后复用。", "",
               f"本地归档为 `Results/archives/{NAME}.zip`，内含各臂摘要、六个检查点、训练协议、诊断统计、"
@@ -212,6 +212,16 @@ def main():
     files = {"paired_protocol.json": ROOT / "paired_protocol.json",
              "seed0/full_val_cost.json": SEED0[K4] / "full_val_cost.json",
              "seed0/K4_budget/protocol.json": SEED0[K4] / "protocol.json"}
+    # The first T4 run predates the change to stage logs outside empty run directories.
+    original = ROOT / "initial-launch"
+    if original.exists():
+        old = read(original / "paired_protocol.json")
+        key = "Experiments/train_long_pairs.py"
+        need(old["sources"][key] == sha(original / "train_long_pairs.py"), "Original launcher changed")
+        old["sources"][key] = plan["sources"][key]
+        need(old == plan, "Training protocol changed between launches")
+        for name in ("paired_protocol.json", "train_long_pairs.py", "k4-startup.log"):
+            files["initial-launch/" + name] = original / name
     for s, a in itertools.product(SEEDS, ARMS):
         rec, digests = validate(plan, a, s)
         summary, ckpt = paths(a, s, rec["config"])
