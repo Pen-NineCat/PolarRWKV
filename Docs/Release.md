@@ -1,5 +1,18 @@
 # Release record
 
+## Local L8 Goose paired archive, 2026-12-16
+
+The [L8 paired report](Results/PolarRWKV7_L8_K4_budget与T4三种子配对复验.md) covers T4 and K4_budget on seeds 0, 1 and 2. The archive is local to this workspace. No remote release was created.
+
+- Experiment tag `rwkv7-l8-paired-v2-s012-r1` at `4f7829fb3f626b4f5a73e86e1db82395bfd6220a`
+- PRTS `v0.2.0` at `d4f0543a7523ac94dc6de1b6db91e4cf76dde793` for the new runs
+- Archive `Results/archives/rwkv7-long-paired-l8-d256-s012-v2.zip` (103,695,735 bytes)
+- SHA-256 `d44149afb48522d5e000fc3eaecb3eac3d16fa6b6bacbe7e25dc697b18454da7`
+
+The ZIP includes six checkpoints, original summaries, a full validation cost audit, the paired protocol, source files, per-seed metrics and a SHA-256 manifest. The T4 seed 0 summary predates the repository split. The first new T4 run used the initial launcher. Its launch manifest and source are under `initial-launch/`. The revised launcher staged logs outside fresh output directories before starting K4_budget. Model, data and training settings remained identical across launches.
+
+Unpack from the repository root to inspect `Results/rwkv7-long-paired-l8-d256-s012-v2/analysis/`. Check the separate `.zip.sha256` digest before unpacking. The E1 corpus is covered by the data archive below.
+
 ## PolarRWKV experiments v0.1.0
 
 - PRTS architecture version: `v0.1.0`
