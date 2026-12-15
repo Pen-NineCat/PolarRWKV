@@ -2,9 +2,9 @@
 
 Experiment repository for the PolarRWKV architecture.
 
-The architecture implementation lives in [PRTS](https://github.com/Pen-NineCat/PRTS). This repository contains the experiment protocols, training and diagnostic scripts, and tests for PolarRWKV.
+The architecture implementation lives in [PRTS](https://github.com/Pen-NineCat/PRTS). This repository contains the experiment protocols, training and diagnostic scripts, tests, figures, and result notes for PolarRWKV.
 
-The PRTS dependency is pinned in `pyproject.toml` and `uv.lock`. The current implementation is `PolarRWKV` architecture version v1 (the PolarRWKV-7 design).
+The PRTS dependency is pinned in `pyproject.toml` and `uv.lock` to PRTS commit [`9362ad4`](https://github.com/Pen-NineCat/PRTS/commit/9362ad457ac4a020b4d2ec91d0baaae8636ad47b). The current implementation is `PolarRWKV` architecture version v1 (the PolarRWKV-7 design).
 
 ## Layout
 
@@ -12,6 +12,10 @@ The PRTS dependency is pinned in `pyproject.toml` and `uv.lock`. The current imp
 - `Experiments/` — training, calibration, evaluation, and state-task experiments
 - `Diagnostics/` — post-hoc diagnostics and audit programs
 - `Tests/` — experiment and integration tests
+- `Docs/Results/` — result notes and archived figures
+- `Docs/figures/` — figure scripts and generated PNGs
+- `Docs/Handoff/` — interface and coupling notes
+- `Docs/Notes/` — discussion notes
 - `Data/` — local datasets (ignored by Git)
 - `Results/` — local experiment outputs (ignored by Git)
 
@@ -22,7 +26,9 @@ uv sync --locked
 uv run --locked python -m unittest discover -s Tests
 ```
 
-Experiment data is not stored in Git. Expected local locations include `Data/e1_gutenberg/`, `Data/multinli_1.0/`, `Data/glue/`, `Data/imdb/`, `Data/SST-2.zip`, and `Data/aclImdb_v1.tar.gz`.
+Experiment data is not stored in Git. Expected local locations include `Data/e1_gutenberg/`, `Data/multinli_1.0/`, `Data/glue/`, `Data/imdb/`, `Data/SST-2.zip`, and `Data/aclImdb_v1.tar.gz`. Experiment outputs go to `Results/`, including the cross-architecture reference summaries under `Results/reference/`.
+
+Figure scripts only need `matplotlib` and the local summaries under `Results/`. The architecture design notes live in PRTS under [`Docs/Architecture`](https://github.com/Pen-NineCat/PRTS/tree/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/Docs/Architecture).
 
 ## License
 

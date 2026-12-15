@@ -5,6 +5,7 @@ description = "Experiments for the PolarRWKV architecture"
 requires-python = ">=3.10,<3.11"
 dependencies = [
     "prts",
+    "matplotlib==3.10.9",
     "numpy==2.2.6",
     "torch==2.14.1+cu132",
 ]
