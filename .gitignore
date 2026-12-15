@@ -29,6 +29,8 @@ Thumbs.db
 !.env.example
 
 # Downloaded datasets and generated experiment output
+/Data/
+/Results/
 /data/
 /datasets/
 /checkpoints/
@@ -41,6 +43,8 @@ Thumbs.db
 *.pth
 *.ckpt
 *.safetensors
+**/Data/
+**/Results/
 **/data/
 **/results/
 # Keep PolarRWKV Markdown reports visible even on case-insensitive filesystems.

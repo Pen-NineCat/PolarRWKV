@@ -1,1 +1,29 @@
 # PolarRWKV
+
+Experiment repository for the PolarRWKV architecture.
+
+The architecture implementation lives in [PRTS](https://github.com/Pen-NineCat/PRTS). This repository contains the experiment protocols, training and diagnostic scripts, and tests for PolarRWKV.
+
+The PRTS dependency is pinned in `pyproject.toml` and `uv.lock`. The current implementation is `PolarRWKV` architecture version v1 (the PolarRWKV-7 design).
+
+## Layout
+
+- `Benchmarks/` — shared data loaders, constants, and repository paths
+- `Experiments/` — training, calibration, evaluation, and state-task experiments
+- `Diagnostics/` — post-hoc diagnostics and audit programs
+- `Tests/` — experiment and integration tests
+- `Data/` — local datasets (ignored by Git)
+- `Results/` — local experiment outputs (ignored by Git)
+
+## Development
+
+```powershell
+uv sync --locked
+uv run --locked python -m unittest discover -s Tests
+```
+
+Experiment data is not stored in Git. Expected local locations include `Data/e1_gutenberg/`, `Data/multinli_1.0/`, `Data/glue/`, `Data/imdb/`, `Data/SST-2.zip`, and `Data/aclImdb_v1.tar.gz`.
+
+## License
+
+This repository is under [MIT](LICENSE.txt) license.
