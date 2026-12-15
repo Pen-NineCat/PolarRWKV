@@ -22,7 +22,7 @@ namespaces = false
 environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
 
 [tool.uv.sources]
-prts = { git = "https://github.com/Pen-NineCat/PRTS.git", rev = "0b652df0aafbc630cfbeddd6c20b83fff7250b3e" }
+prts = { git = "https://github.com/Pen-NineCat/PRTS.git", rev = "d4f0543a7523ac94dc6de1b6db91e4cf76dde793" }
 torch = { index = "pytorch-cu132" }
 
 [[tool.uv.index]]
