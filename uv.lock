@@ -170,14 +170,14 @@ dependencies = [
 requires-dist = [
     { name = "matplotlib", specifier = "==3.10.9" },
     { name = "numpy", specifier = "==2.2.6" },
-    { name = "prts", git = "https://github.com/Pen-NineCat/PRTS.git?rev=9362ad457ac4a020b4d2ec91d0baaae8636ad47b" },
+    { name = "prts", git = "https://github.com/Pen-NineCat/PRTS.git?rev=0b652df0aafbc630cfbeddd6c20b83fff7250b3e" },
     { name = "torch", specifier = "==2.14.1+cu132", index = "https://download.pytorch.org/whl/cu132" },
 ]
 
 [[package]]
 name = "prts"
 version = "0.1.0"
-source = { git = "https://github.com/Pen-NineCat/PRTS.git?rev=9362ad457ac4a020b4d2ec91d0baaae8636ad47b#9362ad457ac4a020b4d2ec91d0baaae8636ad47b" }
+source = { git = "https://github.com/Pen-NineCat/PRTS.git?rev=0b652df0aafbc630cfbeddd6c20b83fff7250b3e#0b652df0aafbc630cfbeddd6c20b83fff7250b3e" }
 dependencies = [
     { name = "numpy" },
     { name = "torch" },

@@ -7,7 +7,7 @@
 ## 1. 实验配置与溯源
 
 - **入口脚本**：[train_lm.py](../../Experiments/train_lm.py)（`--arm-set rwkv7_ladder --seeds 0 --n-layers 4 --width 128 --heads 4 --ff-width 256 --max-steps 5000 --eval-every 1000 --val-windows 0 --calib-windows 512 --lr 2e-3 --rate-lambda 0.50 --surrogate atan --surr-alpha 2.0 --eval-test --save-ckpt`）
-- **核心算子**：[wkv7.py](https://github.com/Pen-NineCat/PRTS/blob/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/PolarRWKV/v1/wkv7.py)（$a_t \in (0, 2)$ 谱稳定 Householder 擦除 + 稀疏脉冲精确计数归一化）与 [model.py](https://github.com/Pen-NineCat/PRTS/blob/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/PolarRWKV/v1/model.py)（脉冲模式下全部大线性层输入经单测审计 100% 为严格硬脉冲）。
+- **核心算子**：[wkv7.py](https://github.com/Pen-NineCat/PRTS/blob/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/PolarRWKV/v1/wkv7.py)（$a_t \in (0, 2)$ 谱稳定 Householder 擦除 + 稀疏脉冲精确计数归一化）与 [model.py](https://github.com/Pen-NineCat/PRTS/blob/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/PolarRWKV/v1/model.py)（脉冲模式下全部大线性层输入经单测审计 100% 为严格硬脉冲）。
 - **硬件与确定性**：RTX 4060 Laptop GPU，FP32（无 TF32），`torch.use_deterministic_algorithms(True)`，`CUBLAS_WORKSPACE_CONFIG=':4096:8'`；总耗时 `232.2 min`，峰值显存 `728–1,032 MB`。
 - **本地原始汇总（gitignored）**：`Results/rwkv7-l4-ladder/summary_rwkv7_ladder_L4_s5000_seeds0.json`（SHA-256 `6ff61a00846b56d990abfe65f330abf17e0a96d8b391ae3eb423e8790903c444`）。
 - **可复现诊断图**：[plot_rwkv7_l4_ladder.py](../figures/plot_rwkv7_l4_ladder.py) $\to$ [rwkv7_l4_ladder.png](../figures/rwkv7_l4_ladder.png)。

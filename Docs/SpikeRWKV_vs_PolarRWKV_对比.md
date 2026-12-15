@@ -56,12 +56,12 @@ Table 2（§4.3，5-shot NLU accuracy %，节选）：
 
 ## 2. PolarRWKV 速览（工作区）
 
-**定位**：直接训练（非 ANN→SNN 转换）的全脉冲 RWKV-7 (Goose)。核心状态为逐头二维快速权重矩阵 $S_t \in \mathbb{R}^{d_h\times d_h}$，按谱稳定广义 Delta Rule 擦除/写入（[设计文档](https://github.com/Pen-NineCat/PRTS/blob/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/Docs/Architecture/polarrwkv7.md)）：
+**定位**：直接训练（非 ANN→SNN 转换）的全脉冲 RWKV-7 (Goose)。核心状态为逐头二维快速权重矩阵 $S_t \in \mathbb{R}^{d_h\times d_h}$，按谱稳定广义 Delta Rule 擦除/写入（[设计文档](https://github.com/Pen-NineCat/PRTS/blob/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/Docs/Architecture/polarrwkv7.md)）：
 
 $$S_t = S_t^{\text{dec}} - a_t\bigl(S_t^{\text{dec}}\hat{\kappa}_t\bigr)\hat{\kappa}_t^\top + \eta_t v_t\hat{k}_t^\top,\qquad S_t^{\text{dec}}=S_{t-1}\operatorname{diag}(w_t)$$
 
 - **脉冲化方式**：五模式量化器（binary / signed 等），$T$ 步多脉冲 + 向量化代理梯度；9 类位点可独立配置模式与步数（[Handoff](./Handoff/Current.md#L7-L9)）。
-- **全脉冲实现**："全脉冲模式下全部大线性层 $W_r, W_k, W_v, W_o, fc1, fc2, lm_{\text{head}}$ 均接收稀疏三值脉冲输入"（[设计文档](https://github.com/Pen-NineCat/PRTS/blob/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/Docs/Architecture/polarrwkv7.md)）；$f_2$ 采用精确无死区平方脉冲 $\{0,1,4,9,16\}$（[L4 结果](./Results/PolarRWKV7_L4_主干T2与9臂帕累托总览Seed0结果.md#L11)）。
+- **全脉冲实现**："全脉冲模式下全部大线性层 $W_r, W_k, W_v, W_o, fc1, fc2, lm_{\text{head}}$ 均接收稀疏三值脉冲输入"（[设计文档](https://github.com/Pen-NineCat/PRTS/blob/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/Docs/Architecture/polarrwkv7.md)）；$f_2$ 采用精确无死区平方脉冲 $\{0,1,4,9,16\}$（[L4 结果](./Results/PolarRWKV7_L4_主干T2与9臂帕累托总览Seed0结果.md#L11)）。
 - **$O(1)$ 流式状态**：增量状态递推，4K 字节流外推 16 块零漂移，状态范数稳在 $14.1\pm0.2$（[L8 结果](./Results/PolarRWKV7_L8_d256_长上下文4K因果字节LM标度律Seed0结果.md#L29-L43)）。
 
 ### 代表结果（Seed 0，本地封存外评）

@@ -7,7 +7,7 @@
 ## 1. 实验配置与溯源
 
 - **入口脚本**：[train_lm.py](../../Experiments/train_lm.py)（`--arm-set rwkv7_bs_ablation --seeds 0 --n-layers 4 --width 128 --heads 4 --ff-width 256 --max-steps 5000 --eval-every 1000 --val-windows 0 --calib-windows 512 --lr 2e-3 --rate-lambda 0.50 --eval-test --save-ckpt`）
-- **加速内核**：[wkv7.py](https://github.com/Pen-NineCat/PRTS/blob/9362ad457ac4a020b4d2ec91d0baaae8636ad47b/PolarRWKV/v1/wkv7.py)（`chunk_size=16` 精确 Chunkwise-WY，单测校验前向误差 `7.15e-07`、反向误差 `1.04e-05`）。
+- **加速内核**：[wkv7.py](https://github.com/Pen-NineCat/PRTS/blob/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/PolarRWKV/v1/wkv7.py)（`chunk_size=16` 精确 Chunkwise-WY，单测校验前向误差 `7.15e-07`、反向误差 `1.04e-05`）。
 - **本地原始汇总（gitignored）**：`Results/rwkv7-l4-bs-ablation/summary_rwkv7_bs_ablation_L4_s5000_seeds0.json`（SHA-256 `a2173e51f6a8bdab802cdab608a388cc0b89a9e26ee942465497d2e2a74b949f`，总耗时 `163.6 min`）。
 - **可复现诊断图**：[plot_rwkv7_l4_bs_ablation.py](../figures/plot_rwkv7_l4_bs_ablation.py) $\to$ [rwkv7_l4_bs_ablation.png](../figures/rwkv7_l4_bs_ablation.png)。
 
