@@ -16,6 +16,7 @@ The PRTS dependency is pinned in `pyproject.toml` and `uv.lock` to PRTS commit [
 - `Docs/figures/` — figure scripts and generated PNGs
 - `Docs/Handoff/` — interface and coupling notes
 - `Docs/Notes/` — discussion notes
+- `Docs/Release.md` — release versions, archive names, and checksums
 - `Data/` — local datasets (ignored by Git)
 - `Results/` — local experiment outputs (ignored by Git)
 
@@ -26,7 +27,7 @@ uv sync --locked
 uv run --locked python -m unittest discover -s Tests
 ```
 
-Experiment data is not stored in Git. Expected local locations include `Data/e1_gutenberg/`, `Data/multinli_1.0/`, `Data/glue/`, `Data/imdb/`, `Data/SST-2.zip`, and `Data/aclImdb_v1.tar.gz`. Experiment outputs go to `Results/`, including the cross-architecture reference summaries under `Results/reference/`.
+Experiment data is not stored in Git. Expected local locations include `Data/e1_gutenberg/`, `Data/multinli_1.0/`, `Data/glue/`, `Data/imdb/`, `Data/SST-2.zip`, and `Data/aclImdb_v1.tar.gz`. Experiment outputs go to `Results/`, including the cross-architecture reference summaries under `Results/reference/`. Release archive names and checksums are recorded in [Docs/Release.md](Docs/Release.md).
 
 Figure scripts only need `matplotlib` and the local summaries under `Results/`. The architecture design notes live in PRTS under [`Docs/Architecture`](https://github.com/Pen-NineCat/PRTS/tree/0b652df0aafbc630cfbeddd6c20b83fff7250b3e/Docs/Architecture).
 
