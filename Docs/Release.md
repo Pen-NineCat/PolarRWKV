@@ -1,5 +1,15 @@
 # Release record
 
+## Local L8 forward-payload control, 2026-12-17
+
+This [three-seed report](Results/PolarRWKV7_L8_仅改发放值_三种子结果.md) uses the [frozen payload-only protocol](Results/PolarRWKV7_L8_仅改发放值_实验协议.md). Independent CUDA calibration of the native T4 model reproduced the initial quantizer parameter hashes for all three runs. The verified archive includes all three new checkpoints and references the original paired baseline archive.
+
+Against T4, mean test-256 NLL increased by 0.027321 and Top-1 declined by 0.7724 percentage points. The active fraction remained close to T4 at 45.45% versus 45.39%. The fraction of nonzero payloads that use one shift-add term increased from 87.89% to 99.42%. On the full internal validation set, the resulting shift-add estimate was 10.18% below T4. The original T4 proxy gradients and training rate targets apply throughout the control.
+
+- Experiment tag `rwkv7-l8-payload-only-s012-v1` at `d0c82556c81838b0ea6fe380b00e89d028788f70`
+- Local archive `Results/archives/rwkv7-l8-payload-only-s012-v1.zip` (51,885,709 bytes)
+- SHA-256 `550a55035dd704dc5b498051668edc1c34bec5b2264c57189ee3107358e03b38`
+
 ## Local L8 WKV_T4 on six new authors, 2026-12-17
 
 The [registered predictions](Results/PolarRWKV7_L8_WKV_T4_实验预测.md) precede the [new-author report](Results/PolarRWKV7_L8_WKV_T4_新书目三种子配对.md). The archive includes the three WKV_T4 checkpoints, the six frozen Gutenberg texts and their hashes, and 54 book-level records from the three arms and three seeds. The six T4 and K4_budget weights remain in the original paired archive.
