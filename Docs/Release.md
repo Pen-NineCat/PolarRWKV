@@ -1,5 +1,14 @@
 # Release record
 
+## Local L8 site ablations, 2026-12-16
+
+The [paired report](Results/PolarRWKV7_L8_三位点消融与双基线三种子配对.md) covers nine new runs and reuses all six T4 and K4_budget baselines below. The [interpretation and statistical checks](Results/PolarRWKV7_L8_位点消融解读与显著性.md) accompany the archive in Git. The nine checkpoints, per-seed measurements for all fifteen models, source snapshot, audit files and generated report were verified against the internal manifest. The original six checkpoints remain in the paired archive.
+
+- Experiment tag `rwkv7-l8-ablation-s012-v1` at `8d7166d3b14b7ae3501bddbb212c66dc124447e8`
+- PRTS `v0.2.0` at `d4f0543a7523ac94dc6de1b6db91e4cf76dde793`
+- Local archive `Results/archives/rwkv7-l8-site-ablation-s012-v1.zip` (155,565,379 bytes)
+- SHA-256 `69be0a8e68233178b714c1ecb857b43119ebfd712ca547a7c942d78a958594d9`
+
 ## Local L8 validation and test diagnosis, 2026-12-16
 
 The [byte-level diagnosis](Results/PolarRWKV7_L8_K4_budget验证与测试准确率差异诊断.md) uses the six frozen checkpoints in the paired archive below. The local supplement includes scripts, tests, aggregated JSON results and the report. The original paired archive remains unchanged.
