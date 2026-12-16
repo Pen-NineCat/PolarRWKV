@@ -1,5 +1,12 @@
 # Release record
 
+## Local L8 validation and test diagnosis, 2026-12-16
+
+The [byte-level diagnosis](Results/PolarRWKV7_L8_K4_budget验证与测试准确率差异诊断.md) uses the six frozen checkpoints in the paired archive below. The local supplement includes scripts, tests, aggregated JSON results and the report. The original paired archive remains unchanged.
+
+- Archive `Results/archives/rwkv7-long-paired-l8-gap-s012-v1.zip`
+- SHA-256 `9e0a7c7c7b55c4901b9780a7ceac856008054d3f3347443813de8f8fd6b17f46`
+
 ## Local L8 Goose paired archive, 2026-12-16
 
 The [L8 paired report](Results/PolarRWKV7_L8_K4_budget与T4三种子配对复验.md) covers T4 and K4_budget on seeds 0, 1 and 2. The archive is local to this workspace. No remote release was created.
