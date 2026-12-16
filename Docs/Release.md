@@ -1,5 +1,16 @@
 # Release record
 
+## Local L8 WKV_T4 on six new authors, 2026-12-17
+
+The [registered predictions](Results/PolarRWKV7_L8_WKV_T4_实验预测.md) precede the [new-author report](Results/PolarRWKV7_L8_WKV_T4_新书目三种子配对.md). The archive includes the three WKV_T4 checkpoints, the six frozen Gutenberg texts and their hashes, and 54 book-level records from the three arms and three seeds. The six T4 and K4_budget weights remain in the original paired archive.
+
+WKV_T4 improved within-word Top-1 against K4_budget in all three seeds, by 0.2128 percentage points on average across authors. The improvement exceeded the change at other positions on average and in two seeds. The paired comparison restores the full T4 configuration at in, v and o. The original forward-payload question has a separate [frozen protocol](Results/PolarRWKV7_L8_仅改发放值_实验协议.md).
+
+- Experiment tag `rwkv7-l8-wkv-t4-s012-v1` at `1c35e099a758d050538d5a159baa6d708ebcd5eb`
+- PRTS `v0.2.0` at `d4f0543a7523ac94dc6de1b6db91e4cf76dde793`
+- Local archive `Results/archives/rwkv7-l8-wkv-t4-s012-v1.zip` (53,891,298 bytes)
+- SHA-256 `13b265bd0d613e8528603b7de1226a0aea28cc74f5f1701aa49f08e172653d21`
+
 ## Local L8 site ablations, 2026-12-16
 
 The [paired report](Results/PolarRWKV7_L8_三位点消融与双基线三种子配对.md) covers nine new runs and reuses all six T4 and K4_budget baselines below. The [interpretation and statistical checks](Results/PolarRWKV7_L8_位点消融解读与显著性.md) accompany the archive in Git. The nine checkpoints, per-seed measurements for all fifteen models, source snapshot, audit files and generated report were verified against the internal manifest. The original six checkpoints remain in the paired archive.
