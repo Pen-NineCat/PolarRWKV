@@ -1,5 +1,16 @@
 # Release record
 
+## Local L8 CUDA temporal factorial, 2026-12-18
+
+The [predictions](Results/L8_CUDA_IO_IV_析因训练前预测.md) were committed at `6038923` before six new runs completed the eight combinations. The [paired factorial report](Results/L8_CUDA_时序三因素二水平析因结果.md) reuses the two CUDA archives below. The experiment leaves v3 open for revision and v2 unchanged.
+
+IO_T4 and IV_T4 saved 7.600% and 7.083% of estimated shift-adds against T4. Restoring in cost an average 3.656 percentage points of savings. Its six-book Top-1 effect averaged −0.0920 points within words and +0.0916 elsewhere. Both v and o had positive mean Top-1 effects on all six books. Their interaction was negative on all six. Across books the in-by-v interaction was more negative than in-by-o, reversing the predicted order. The three-way estimate changed sign across seeds. These comparisons are exploratory.
+
+The supplement contains the six selected checkpoints, all 24 run rows, 144 book rows, 28 paired comparisons, and within-seed factorial and conditional contrasts. Independent linear solves reproduced all seven estimates for each seed and metric.
+
+- Local archive `Results/archives/rwkv7-l8-cuda-factorial-s012-v1.zip` (103,763,697 bytes, 35 manifest entries)
+- SHA-256 `4c27e64c43f8b2ff463c5c07f364033c0cd68ad90c72a6ee50dacb46896741f1`
+
 ## Local L8 CUDA OV_T4 supplement, 2026-12-17
 
 The [predictions](Results/L8_CUDA_OV_T4_训练前预测.md) were committed at `03da759` before training. The [paired results](Results/L8_CUDA_OV_T4_三种子配对结果.md) add three OV_T4 runs to the five archived CUDA controls. The v3 architecture remains open for revision.
