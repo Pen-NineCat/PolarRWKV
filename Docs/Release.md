@@ -1,5 +1,14 @@
 # Release record
 
+## Local K4_budget replication, 2026-12-18
+
+The [pre-training predictions](Results/L8_K4与V4候选_训练前预测.md) at `a7c4e0e` cover both this experiment and the scale screen. The [K4_budget factorial](Results/L8_CUDA_K4_budget_跨策略析因.md) contains 24 new L8 runs, 144 book scores, all seven effects and paired changes against the matched cube. The [leave-one-seed-out check](Results/L8_CUDA_K4_budget_种子敏感性.md) was added after scoring and is stored separately in Git. All three seeds remain in the primary analysis.
+
+The output effect was positive for every seed in both schemes on both panels. The predicted negative v by o interaction reversed in K4_budget on all six books, with mixed signs across seeds. OV_T4 gained 0.2403 and 0.2224 Top-1 points over K4_budget on E1 and the book macro average. It saved 20.119% of estimated shift-adds against the historical T4 weights scored with CUDA. The comparison also changes calibration and the f2 codebook. It does not isolate regularization alone.
+
+- Local archive `Results/archives/rwkv7-l8-cuda-k4-cube-s012-v1.zip` (415,442,107 bytes, 122 manifest entries)
+- SHA-256 `7a96e07dbf78b4c4239d63f65565e271544eb0d2b4e303bd0f900ba5feb62559`
+
 ## Local L8 CUDA temporal factorial, 2026-12-18
 
 The [predictions](Results/L8_CUDA_IO_IV_析因训练前预测.md) were committed at `6038923` before six new runs completed the eight combinations. The [paired factorial report](Results/L8_CUDA_时序三因素二水平析因结果.md) reuses the two CUDA archives below. The experiment leaves v3 open for revision and v2 unchanged.
