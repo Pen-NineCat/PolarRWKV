@@ -2,7 +2,6 @@
 import csv
 import hashlib
 import itertools
-import math
 from pathlib import Path
 from statistics import mean
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -249,6 +248,10 @@ def archive(data):
     files = {f.relative_to(OUT).as_posix():f for f in paths}
     files.update({"source/"+k:v for k,v in sources().items()})
     files["source/Diagnostics/"+Path(__file__).name] = Path(__file__)
+    if (OUT/"precision.json").exists():
+        files["supplement/precision.json"] = OUT/"precision.json"
+        for name in ("Diagnostics/diag_l8_cuda_precision.py","Docs/Results/L8_CUDA_FP32数值差异定位.md"):
+            files["supplement/"+name] = REPO_ROOT/name
     manifest = "".join(f"{sha(v)}  {k}\n" for k,v in sorted(files.items())).encode()
     dest = base.ARCHIVES/(NAME+".zip")
     temp = dest.with_suffix(".zip.partial")
