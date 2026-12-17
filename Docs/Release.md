@@ -1,5 +1,16 @@
 # Release record
 
+## Local L8 CUDA site ablations, 2026-12-17
+
+The [pre-training predictions](Results/L8_CUDA_五组时序消融_训练前预测.md) were committed at `dedd7c7`. The [paired report](Results/L8_CUDA_五组时序消融_三种子结果.md) covers 15 new training runs and 90 book scores. This experiment records a private CUDA implementation for reproducibility. The v3 architecture remains open for revision and v2 is unchanged.
+
+O_T4 led E1 Top-1 at 59.4712% and retained 11.328% estimated shift-add savings against the original T4 checkpoints rescored on CUDA. V_T4 led the equal-book mean at 59.1084% and retained 10.725% savings. The V_T4 minus O_T4 paired changes were −0.0660 points on E1 and +0.0124 points on the book panel. Both 95% paired t intervals include zero. Even excluding seed 1 as an exploratory sensitivity check, O_T4 and V_T4 both improved on matched in both evaluations.
+
+The [FP32 diagnostic](Results/L8_CUDA_FP32数值差异定位.md) isolates same-device operator effects with a fixed batch. The supplement includes the diagnostic script and raw counts.
+
+- Local archive `Results/archives/rwkv7-l8-cuda-sites-s012-v1.zip` (259,500,838 bytes, 87 manifest entries)
+- SHA-256 `ff9ee0b3881633a9fe1de18f19263879220c5512e65365bff79162e8f1de32e8`
+
 ## Local L8 matched-gradient temporal T4, 2026-12-17
 
 The [paired report](Results/PolarRWKV7_L8_匹配梯度下时序分支T4三种子复核.md) compares three new runs against the frozen payload_matched baseline. Only in, v and o in each of eight layers return to T4 values and their corresponding surrogate gradients. Mean Top-1 rose by 0.1458 percentage points on E1 and 0.0965 points across six equally weighted books. Both paired 95% t intervals include zero. Within-word gains did not consistently exceed gains elsewhere. Estimated shift-add savings against T4 fell from 11.71% to 6.50%.
