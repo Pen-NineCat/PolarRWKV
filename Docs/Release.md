@@ -1,5 +1,16 @@
 # Release record
 
+## Local L8 CUDA OV_T4 supplement, 2026-12-17
+
+The [predictions](Results/L8_CUDA_OV_T4_训练前预测.md) were committed at `03da759` before training. The [paired results](Results/L8_CUDA_OV_T4_三种子配对结果.md) add three OV_T4 runs to the five archived CUDA controls. The v3 architecture remains open for revision.
+
+OV_T4 reached 59.4943% E1 Top-1 and 59.1492% equal-book Top-1. The gains over matched were 61.2% and 61.9% of the summed single-site gains. Restoring in on top of OV reduced the respective means by 0.1222 and 0.0648 percentage points. Seed 2 showed small increases on both panels. The paired 95% t intervals for both interactions and both conditional in effects include zero.
+
+Estimated shift-add savings against the re-evaluated T4 checkpoints were 10.048% for OV and 6.398% for WKV. The in site accounted for 0.018196 of the 0.018573 extra weighted shift-adds per synapse. The supplement includes all 18 run rows and 108 book rows. The five control groups and CUDA extension remain in the source archive below.
+
+- Local archive `Results/archives/rwkv7-l8-cuda-ov-t4-s012-v1.zip` (51,857,839 bytes, 22 manifest entries)
+- SHA-256 `95b85af6b34dce9d90a18bff0c7affa0df470e6e2e419ccdcb77ba8c85884e03`
+
 ## Local L8 CUDA site ablations, 2026-12-17
 
 The [pre-training predictions](Results/L8_CUDA_五组时序消融_训练前预测.md) were committed at `dedd7c7`. The [paired report](Results/L8_CUDA_五组时序消融_三种子结果.md) covers 15 new training runs and 90 book scores. This experiment records a private CUDA implementation for reproducibility. The v3 architecture remains open for revision and v2 is unchanged.
