@@ -1,5 +1,15 @@
 # Release record
 
+## Local L8 payload gradients, calibration and rate loss, 2026-12-17
+
+The [three-seed diagnosis](Results/PolarRWKV7_L8_发放值代理梯度与训练规则_三种子诊断.md) follows the [frozen comparison plan](Results/PolarRWKV7_L8_发放值代理梯度与训练规则_实验协议.md). The archive includes nine new checkpoints, 18 metric rows, validation cost audits and the matched reference records.
+
+Matching the payload surrogate to the actual code jumps recovered 0.7364 percentage points on test-256 Top-1, or 95.34% of the original T4 deficit. Relative to this matched control, changing only calibration shifted accuracy by −0.0188 points. Changing only the rate regularizer shifted it by −0.0904 points and raised estimated shift-add savings relative to T4 from 11.71% to 21.96%. The rate intervention includes the event definition and site targets. The four-level f2 code and calibration propagation differ from K4_budget.
+
+- Experiment tag `rwkv7-l8-payload-mechanisms-s012-v1` at `5a7c893a8808e5f7e4261d047a0e09d26083cfbc`
+- Local archive `Results/archives/rwkv7-l8-payload-mechanisms-s012-v1.zip` (155,531,821 bytes)
+- SHA-256 `fb2e16694598611e53f084c07353d6833fca620087705040b808aaacbf63dd68`
+
 ## Local L8 forward-payload control, 2026-12-17
 
 This [three-seed report](Results/PolarRWKV7_L8_仅改发放值_三种子结果.md) uses the [frozen payload-only protocol](Results/PolarRWKV7_L8_仅改发放值_实验协议.md). Independent CUDA calibration of the native T4 model reproduced the initial quantizer parameter hashes for all three runs. The verified archive includes all three new checkpoints and references the original paired baseline archive.
