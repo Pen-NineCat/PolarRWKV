@@ -1,5 +1,14 @@
 # Release record
 
+## Local L8 matched-gradient comparison on six authors, 2026-12-17
+
+The [six-book comparison](Results/PolarRWKV7_L8_四档幂码匹配梯度六书复核.md) reuses the previous WKV_T4 book-level results and scores three frozen payload_matched checkpoints on the same texts. Each book has equal weight. The supplement includes the scoring scripts, archive hashes, all 72 book-level rows and paired statistics. The underlying checkpoints and books remain in their source archives.
+
+The matched-gradient model averaged 0.0313 percentage points above T4 and 0.0782 points below WKV_T4 on 256-window Top-1. Within-word targets contributed 0.0288 points of the WKV_T4 advantage and other targets contributed 0.0494 points. Contributions use each book's total target count as denominator before averaging across books and seeds.
+
+- Local archive `Results/archives/rwkv7-l8-matched-books-s012-v1.zip` (37,964 bytes)
+- SHA-256 `8d531390499266d53001715b695aabca22f87d63815a92cc2d10f9bb4b7576a3`
+
 ## Local L8 payload gradients, calibration and rate loss, 2026-12-17
 
 The [three-seed diagnosis](Results/PolarRWKV7_L8_发放值代理梯度与训练规则_三种子诊断.md) follows the [frozen comparison plan](Results/PolarRWKV7_L8_发放值代理梯度与训练规则_实验协议.md). The archive includes nine new checkpoints, 18 metric rows, validation cost audits and the matched reference records.
