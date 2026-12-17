@@ -1,5 +1,13 @@
 # Release record
 
+## Local L8 matched-gradient temporal T4, 2026-12-17
+
+The [paired report](Results/PolarRWKV7_L8_匹配梯度下时序分支T4三种子复核.md) compares three new runs against the frozen payload_matched baseline. Only in, v and o in each of eight layers return to T4 values and their corresponding surrogate gradients. Mean Top-1 rose by 0.1458 percentage points on E1 and 0.0965 points across six equally weighted books. Both paired 95% t intervals include zero. Within-word gains did not consistently exceed gains elsewhere. Estimated shift-add savings against T4 fell from 11.71% to 6.50%.
+
+- Source tag `rwkv7-l8-matched-wkv-t4-s012-v1` at `13daa7ea2f5f3d2c521e7a8afe96df67184154bc`
+- Local archive `Results/archives/rwkv7-l8-matched-wkv-t4-s012-v1.zip` (51,910,159 bytes)
+- SHA-256 `9203f5b3dd0c68a65f60c50ad93ef9e9df18d62f31e48c39ebb2e220fbaba4b0`
+
 ## Local L8 matched-gradient comparison on six authors, 2026-12-17
 
 The [six-book comparison](Results/PolarRWKV7_L8_四档幂码匹配梯度六书复核.md) reuses the previous WKV_T4 book-level results and scores three frozen payload_matched checkpoints on the same texts. Each book has equal weight. The supplement includes the scoring scripts, archive hashes, all 72 book-level rows and paired statistics. The underlying checkpoints and books remain in their source archives.
