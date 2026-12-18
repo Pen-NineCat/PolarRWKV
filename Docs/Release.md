@@ -1,5 +1,13 @@
 # Release record
 
+## Local L12 budget supplement, 2026-12-18
+
+The [predictions](Results/L12_K4_budget_训练前预测.md) were committed at `2b3bd9a`. The [five-arm comparison](Results/L12_CUDA_K4_budget_五组配对结果.md) adds six checkpoints to the earlier nine-model screen. Both new arms satisfied the prespecified quality criteria and exceeded 20% estimated shift-add savings in each seed. K4_budget saved 25.057% and the budget OV variant saved 23.770%. The [interpretation](Results/L12_K4_budget_选型与扩模解读.md) covers cost weighting and the [fixed-window diagnostic](Results/L8到L12_固定训练窗与字节类型诊断.md). Three replayed hit totals differed by at most two out of 950,528. Primary comparisons retain the original scores. The private CUDA backend remains experimental.
+
+- Supplement `Results/archives/rwkv7-l12-cuda-k4-s012-v1.zip` (732,313,983 bytes, 67 manifest entries), SHA-256 `4563be6c82e68ef0f18b44b710158fcb630ca52c04aa02fe7cc1473b4ff92a53`
+- Diagnostic `Results/archives/rwkv7-l12-fixed-capacity-v1.zip`, SHA-256 `df3ddf5420bf3b11179635edb0335046d01893e10f31a22c830cdbbc8b491aa7`
+- Reproduce with `python -m Experiments.train_l12_cuda_budget`, verify both L12 archives with `python -m Diagnostics.verify_l12_cuda_budget`. The fixed-window diagnostic also depends on the L8 archives.
+
 ## Local v4 candidate screen, 2026-12-18
 
 The [L12 screen](Results/V4候选_L12_CUDA_三种子扩模.md) covers nine new runs and 54 book scores on a 32,701,109-parameter byte model. It uses the private v3 CUDA backend, leaves v3 open for revision and keeps v2 unchanged. The [cross-scheme and scale diagnosis](Results/V4候选_跨策略与扩模诊断.md) records the decision and post-hoc checks separately.
