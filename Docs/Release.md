@@ -1,5 +1,12 @@
 # Release record
 
+## Local L12 corpus expansion, 2026-12-19
+
+The [predictions](Results/L12_扩充语料_训练前预测.md) at `3d3bf87` preceded training. The [paired report](Results/L12_扩充语料_三种子配对结果.md) and [interpretation](Results/L12_扩充语料_泛化解读.md) compare nine new and nine archived checkpoints. All 54 paired book hit counts rose at unchanged training length. The budget OV variant gained 1.4713 E1 and 1.5249 six-book Top-1 points over its original corpus run and saved an estimated 23.851% of shift-adds versus expanded T4. No expanded L8 arm was run. The private v3 backend remains experimental.
+
+- Local archive `Results/archives/rwkv7-l12-cuda-diverse-s012-v1.zip` (1,115,552,850 bytes, 143 manifest entries), SHA-256 `72f1fd665f3f7309e45076690e1daf275619b350bd20ed3923ce585b5ed4a16d`
+- The 41 audited editions are included under `corpus/` and identified in the [manifest](Results/L12_diverse_books.tsv). The original L12 and L8 archives remain separate. Run `python -m Experiments.train_l12_diverse` with the pinned local data, then `python -m Diagnostics.verify_l12_diverse` for independent checks.
+
 ## Local L12 budget supplement, 2026-12-18
 
 The [predictions](Results/L12_K4_budget_训练前预测.md) were committed at `2b3bd9a`. The [five-arm comparison](Results/L12_CUDA_K4_budget_五组配对结果.md) adds six checkpoints to the earlier nine-model screen. Both new arms satisfied the prespecified quality criteria and exceeded 20% estimated shift-add savings in each seed. K4_budget saved 25.057% and the budget OV variant saved 23.770%. The [interpretation](Results/L12_K4_budget_选型与扩模解读.md) covers cost weighting and the [fixed-window diagnostic](Results/L8到L12_固定训练窗与字节类型诊断.md). Three replayed hit totals differed by at most two out of 950,528. Primary comparisons retain the original scores. The private CUDA backend remains experimental.
