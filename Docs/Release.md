@@ -1,5 +1,14 @@
 # Release record
 
+## Local v4 candidate screen, 2026-12-18
+
+The [L12 screen](Results/V4候选_L12_CUDA_三种子扩模.md) covers nine new runs and 54 book scores on a 32,701,109-parameter byte model. It uses the private v3 CUDA backend, leaves v3 open for revision and keeps v2 unchanged. The [cross-scheme and scale diagnosis](Results/V4候选_跨策略与扩模诊断.md) records the decision and post-hoc checks separately.
+
+Both matched and OV_T4 passed the engineering criteria. Compared with matched, OV_T4 gained 0.0393 E1 and 0.0224 six-book Top-1 points. Matched had lower mean NLL and saved 11.207% of estimated shift-adds against T4, compared with 9.446% for OV_T4. Both archives were independently verified using `python -m Diagnostics.verify_cuda_transfer rwkv7-l8-cuda-k4-cube-s012-v1.zip rwkv7-v4-screen-l12-d512-s012-v1.zip`.
+
+- Local archive `Results/archives/rwkv7-v4-screen-l12-d512-s012-v1.zip` (1,098,271,958 bytes, 74 manifest entries)
+- SHA-256 `b36700795a794c2f3fc84f64592980a1049f816a1004cea4f2d565d50fb740d5`
+
 ## Local K4_budget replication, 2026-12-18
 
 The [pre-training predictions](Results/L8_K4与V4候选_训练前预测.md) at `a7c4e0e` cover both this experiment and the scale screen. The [K4_budget factorial](Results/L8_CUDA_K4_budget_跨策略析因.md) contains 24 new L8 runs, 144 book scores, all seven effects and paired changes against the matched cube. The [leave-one-seed-out check](Results/L8_CUDA_K4_budget_种子敏感性.md) was added after scoring and is stored separately in Git. All three seeds remain in the primary analysis.
