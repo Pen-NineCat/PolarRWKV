@@ -1,5 +1,13 @@
 # Release record
 
+## Local scale and corpus factorial, 2026-12-19
+
+The [predictions](Results/L8_L12_规模语料交互_训练前预测.md) at `35ec151` preceded 12 new CUDA runs. The [paired results](Results/L8_L12_规模语料与量化方案配对结果.md), [interpretation](Results/L8_L12_规模语料交互解读.md) and [offline viewer](Results/L8_L12_规模语料交互.html) combine those runs with 24 archived controls. All three schemes gained more from the expanded corpus at L12 than at L8. The budget OV variant gained an extra 0.584 E1 and 0.421 six-book Top-1 points from scaling after expansion. L8 now uses a newly trained CUDA T4 denominator.
+
+- Local archive `Results/archives/rwkv7-l8-l12-scale-corpus-s012-v1.zip` (208,612,982 bytes, 129 manifest entries)
+- SHA-256 `87a43d72f24325536c629ce711e28655b2a598b6d0e3c21c01f04f85a92b3730`
+- Run `python -m Experiments.train_l8_scale_corpus` and verify with `python -m Diagnostics.verify_l8_scale_corpus`. The latter checks the four referenced archives and independently solves the 36-run design for 48 metrics. Private v3 remains experimental.
+
 ## Local L12 corpus expansion, 2026-12-19
 
 The [predictions](Results/L12_扩充语料_训练前预测.md) at `3d3bf87` preceded training. The [paired report](Results/L12_扩充语料_三种子配对结果.md) and [interpretation](Results/L12_扩充语料_泛化解读.md) compare nine new and nine archived checkpoints. All 54 paired book hit counts rose at unchanged training length. The budget OV variant gained 1.4713 E1 and 1.5249 six-book Top-1 points over its original corpus run and saved an estimated 23.851% of shift-adds versus expanded T4. No expanded L8 arm was run. The private v3 backend remains experimental.
